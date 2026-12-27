@@ -156,13 +156,16 @@ export function useStore() {
 export async function signUp(name: string, email: string, password: string, role: "Customer" | "Dealer", extra?: { businessName?: string; phone?: string }) {
   const { createUserWithEmailAndPassword } = await import("firebase/auth");
   const cred = await createUserWithEmailAndPassword(auth, email, password);
-  await setDoc(doc(db, COLLECTIONS.USERS, cred.user.uid), {
+  const userData: any = {
     name, email, phone: extra?.phone || "",
     role,
-    dealerStatus: role === "Dealer" ? "Pending" : undefined,
     businessName: extra?.businessName || "",
     createdAt: serverTimestamp()
-  });
+  };
+  if (role === "Dealer") {
+    userData.dealerStatus = "Pending";
+  }
+  await setDoc(doc(db, COLLECTIONS.USERS, cred.user.uid), userData);
   return cred.user;
 }
 
