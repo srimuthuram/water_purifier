@@ -4,7 +4,6 @@ import {
   ScrollView, Alert, ActivityIndicator,
 } from "react-native";
 import * as Location from "expo-location";
-import emailjs from "@emailjs/browser";
 import { router } from "expo-router";
 import { addDoc, collection, serverTimestamp, doc, updateDoc, db } from "../lib/firebase";
 import { useStore } from "../lib/store";
@@ -38,7 +37,12 @@ export default function CheckoutScreen() {
       // Try to get address from OpenStreetMap
       try {
         const response = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
+          {
+            headers: {
+              'User-Agent': 'WaterPure/1.0 (water-purifier-app)',
+            },
+          }
         );
         const text = await response.text();
         console.log("OSM response:", text);
@@ -47,9 +51,13 @@ export default function CheckoutScreen() {
           const data = JSON.parse(text);
           console.log("Address data:", data);
           if (data.address) {
-            const addr = data.address.road
-              ? `${data.address.road}, ${data.address.city || data.address.town || data.address.village}`
-              : data.address.city || data.address.town || data.address.village || `${latitude}, ${longitude}`;
+            const parts = [];
+            if (data.address.road) parts.push(data.address.road);
+            if (data.address.suburb || data.address.district) parts.push(data.address.suburb || data.address.district);
+            if (data.address.city || data.address.town || data.address.village) parts.push(data.address.city || data.address.town || data.address.village);
+            if (data.address.postcode) parts.push(data.address.postcode);
+            
+            const addr = parts.length > 0 ? parts.join(", ") : `${latitude}, ${longitude}`;
             setAddress(addr);
             setLocationBusy(false);
             return;
@@ -99,27 +107,7 @@ export default function CheckoutScreen() {
       refreshProfile();
     }
 
-    // Send email notification
-    try {
-      const publicKey = process.env.EXPO_PUBLIC_EMAILJS_PUBLIC_KEY;
-      const serviceId = process.env.EXPO_PUBLIC_EMAILJS_SERVICE_ID;
-      const templateId = process.env.EXPO_PUBLIC_EMAILJS_TEMPLATE_ID;
-
-      const recipientEmail = profile?.email || user?.email;
-      if (publicKey && serviceId && templateId && recipientEmail) {
-        emailjs.init(publicKey);
-        await emailjs.send(serviceId, templateId, {
-          to_email: recipientEmail,
-          customer_name: profile?.name || "Customer",
-          total: cartTotal,
-          address: address.trim(),
-          payment_method: method === "razorpay" ? "Razorpay (Test)" : "Cash on Delivery",
-        });
-      }
-    } catch (err: any) {
-      console.error("Email send error:", err);
-      // Don't fail the order if email fails
-    }
+    // Email notifications removed
 
     return orderRef.id;
   }
