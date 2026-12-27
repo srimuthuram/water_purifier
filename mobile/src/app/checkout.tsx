@@ -4,6 +4,7 @@ import {
   ScrollView, Alert, ActivityIndicator,
 } from "react-native";
 import * as Location from "expo-location";
+import emailjs from "@emailjs/browser";
 import { router } from "expo-router";
 import { addDoc, collection, serverTimestamp, doc, updateDoc, db } from "../lib/firebase";
 import { useStore } from "../lib/store";
@@ -80,6 +81,28 @@ export default function CheckoutScreen() {
     if (user && address.trim()) {
       await updateDoc(doc(db, "users", user.uid), { address: address.trim() });
       refreshProfile();
+    }
+
+    // Send email notification
+    try {
+      const publicKey = process.env.EXPO_PUBLIC_EMAILJS_PUBLIC_KEY;
+      const serviceId = process.env.EXPO_PUBLIC_EMAILJS_SERVICE_ID;
+      const templateId = process.env.EXPO_PUBLIC_EMAILJS_TEMPLATE_ID;
+
+      const recipientEmail = profile?.email || user?.email;
+      if (publicKey && serviceId && templateId && recipientEmail) {
+        emailjs.init(publicKey);
+        await emailjs.send(serviceId, templateId, {
+          to_email: recipientEmail,
+          customer_name: profile?.name || "Customer",
+          total: cartTotal,
+          address: address.trim(),
+          payment_method: method === "razorpay" ? "Razorpay (Test)" : "Cash on Delivery",
+        });
+      }
+    } catch (err: any) {
+      console.error("Email send error:", err);
+      // Don't fail the order if email fails
     }
 
     return orderRef.id;
