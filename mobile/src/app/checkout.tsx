@@ -34,19 +34,35 @@ export default function CheckoutScreen() {
       const loc = await Location.getCurrentPositionAsync({ accuracy: 5 });
       const { latitude, longitude } = loc.coords;
       console.log("Location:", latitude, longitude);
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
-      );
-      const data = await response.json();
-      console.log("Address data:", data);
-      if (data.address) {
-        const addr = data.address.road
-          ? `${data.address.road}, ${data.address.city || data.address.town || data.address.village}`
-          : data.address.city || data.address.town || data.address.village || `${latitude}, ${longitude}`;
-        setAddress(addr);
-      } else {
-        Alert.alert("Location found", "Couldn't fetch address from coordinates.");
+      
+      // Try to get address from OpenStreetMap
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+        );
+        const text = await response.text();
+        console.log("OSM response:", text);
+        
+        if (response.ok) {
+          const data = JSON.parse(text);
+          console.log("Address data:", data);
+          if (data.address) {
+            const addr = data.address.road
+              ? `${data.address.road}, ${data.address.city || data.address.town || data.address.village}`
+              : data.address.city || data.address.town || data.address.village || `${latitude}, ${longitude}`;
+            setAddress(addr);
+            setLocationBusy(false);
+            return;
+          }
+        }
+      } catch (osmErr) {
+        console.error("OSM API error:", osmErr);
       }
+      
+      // Fallback: use coordinates directly
+      const coordAddr = `Location: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+      setAddress(coordAddr);
+      Alert.alert("Location captured", `Using coordinates: ${coordAddr}`);
     } catch (err: any) {
       console.error("Location error:", err);
       Alert.alert("Error", `Failed to get location: ${err.message}`);
