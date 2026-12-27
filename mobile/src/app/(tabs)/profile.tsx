@@ -50,7 +50,7 @@ export default function ProfileScreen() {
         <Text style={styles.logoutText}>Sign Out</Text>
       </TouchableOpacity>
 
-      <Text style={styles.footer}>Califnco Water Purifier • v1.0</Text>
+      <Text style={styles.footer}>WaterPure • v1.0</Text>
     </View>
   );
 }

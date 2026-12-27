@@ -23,7 +23,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="shop"
         options={{
-          title: "Shop",
+          title: "WaterPure",
           tabBarIcon: ({ color }) => <Icon char="🛍" color={color} />,
         }}
       />

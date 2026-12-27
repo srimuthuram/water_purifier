@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, serverTimestamp, getDocs, collection } from "firebase/firestore";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { auth, db, COLLECTIONS } from "./firebase";
 import type { CartItem, Product, UserProfile } from "./types";
@@ -12,6 +12,8 @@ interface Store {
   profile: UserProfile | null;
   loading: boolean;
   cart: CartItem[];
+  products: Product[];
+  productsLoading: boolean;
   addToCart: (p: Product, qty?: number) => void;
   removeFromCart: (productId: string) => void;
   setQty: (productId: string, qty: number) => void;
@@ -28,6 +30,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+
+  // Load cart from storage on mount
+  useEffect(() => {
+    AsyncStorage.getItem(CART_KEY).then((raw) => {
+      if (raw) {
+        try {
+          setCart(JSON.parse(raw));
+        } catch { /* ignore corrupt cart */ }
+      }
+    });
+  }, []);
+
+  // Persist cart on change
+  useEffect(() => {
+    AsyncStorage.setItem(CART_KEY, JSON.stringify(cart));
+  }, [cart]);
+
+  // Load products once on mount
+  useEffect(() => {
+    getDocs(collection(db, "products")).then((snap) => {
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() } as Product))
+        .filter((p) => p.active);
+      setProducts(list);
+      setProductsLoading(false);
+    });
+  }, []);
 
   // Load cart from storage on mount
   useEffect(() => {
@@ -106,7 +137,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const cartCount = useMemo(() => cart.reduce((s, i) => s + i.quantity, 0), [cart]);
 
   const value: Store = {
-    user, profile, loading, cart,
+    user, profile, loading, cart, products, productsLoading,
     addToCart, removeFromCart, setQty, clearCart,
     cartTotal, cartCount, refreshProfile,
   };

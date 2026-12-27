@@ -1,32 +1,27 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   View, Text, TextInput, FlatList, Image, TouchableOpacity,
-  StyleSheet, ActivityIndicator, ScrollView,
+  StyleSheet, ActivityIndicator, ScrollView, Modal,
 } from "react-native";
 import { router } from "expo-router";
-import { collection, getDocs, db } from "../../lib/firebase";
 import { useStore } from "../../lib/store";
 import type { Product } from "../../lib/types";
 
 const CATEGORIES = ["All", "Purifiers", "Dispensers", "Pumps", "Filters", "Spares"];
 
 export default function ShopScreen() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
   const [cat, setCat] = useState("All");
   const [search, setSearch] = useState("");
-  const { profile, addToCart } = useStore();
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const { products, productsLoading, profile, addToCart, cartCount } = useStore();
   const isDealer = profile?.role === "Dealer";
 
-  useEffect(() => {
-    getDocs(collection(db, "products")).then((snap) => {
-      const list = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() } as Product))
-        .filter((p) => p.active);
-      setProducts(list);
-      setLoading(false);
-    });
-  }, []);
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    setToastVisible(true);
+    setTimeout(() => setToastVisible(false), 2000);
+  };
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
@@ -36,7 +31,7 @@ export default function ShopScreen() {
     });
   }, [products, cat, search]);
 
-  if (loading) {
+  if (productsLoading) {
     return <View style={styles.center}><ActivityIndicator size="large" color="#0e7c66" /></View>;
   }
 
@@ -89,7 +84,10 @@ export default function ShopScreen() {
               )}
               <TouchableOpacity
                 style={styles.addBtn}
-                onPress={() => addToCart(item, isDealer ? 5 : 1)}
+                onPress={() => {
+                  addToCart(item, isDealer ? 5 : 1);
+                  showToast(`${item.name} added to cart! (${isDealer ? 5 : 1} ${isDealer ? 'units' : 'item'})`);
+                }}
               >
                 <Text style={styles.addBtnText}>{isDealer ? "Add 5 (Bulk)" : "Add to Cart"}</Text>
               </TouchableOpacity>
@@ -98,6 +96,15 @@ export default function ShopScreen() {
         )}
         ListEmptyComponent={<Text style={styles.empty}>No products found</Text>}
       />
+
+      <Modal visible={toastVisible} transparent animationType="fade">
+        <View style={styles.toastContainer}>
+          <View style={styles.toast}>
+            <Text style={styles.toastText}>✅ {toastMessage}</Text>
+            <Text style={styles.toastSub}>Cart: {cartCount} items</Text>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -110,14 +117,14 @@ export const styles = StyleSheet.create({
     margin: 12, backgroundColor: "#fff", borderRadius: 10, padding: 12,
     borderWidth: 1, borderColor: "#e3e7ee", fontSize: 15,
   },
-  catRow: { maxHeight: 44, marginBottom: 6 },
+  catRow: { minHeight: 50, marginBottom: 6 },
   catChip: {
-    paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20,
-    backgroundColor: "#fff", borderWidth: 1, borderColor: "#d7dce3",
+    paddingHorizontal: 20, paddingVertical: 11, borderRadius: 20,
+    backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#d7dce3",
   },
   catChipActive: { backgroundColor: "#0e7c66", borderColor: "#0e7c66" },
-  catText: { fontSize: 13, color: "#374151", fontWeight: "600" },
-  catTextActive: { color: "#fff" },
+  catText: { fontSize: 15, color: "#1a2233", fontWeight: "700" },
+  catTextActive: { color: "#fff", fontWeight: "800" },
   card: {
     flex: 1, backgroundColor: "#fff", borderRadius: 14, overflow: "hidden",
     marginBottom: 10, shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,
@@ -131,4 +138,23 @@ export const styles = StyleSheet.create({
   addBtn: { backgroundColor: "#0e7c66", borderRadius: 8, paddingVertical: 8, marginTop: 8, alignItems: "center" },
   addBtnText: { color: "#fff", fontWeight: "700", fontSize: 12 },
   empty: { textAlign: "center", color: "#6b7280", marginTop: 40 },
+  toastContainer: {
+    flex: 1,
+    justifyContent: "flex-end",
+    alignItems: "center",
+    paddingBottom: 100,
+  },
+  toast: {
+    backgroundColor: "#1a2233",
+    borderRadius: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  toastText: { color: "#fff", fontWeight: "700", fontSize: 14 },
+  toastSub: { color: "#9ca3af", fontSize: 12, marginTop: 4 },
 });

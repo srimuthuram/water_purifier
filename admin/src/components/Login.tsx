@@ -37,7 +37,7 @@ export default function Login({ onLogin }: Props) {
   return (
     <div className="login-wrap">
       <form className="login-card" onSubmit={handleSubmit}>
-        <h1>Califnco Admin</h1>
+        <h1>WaterPure Admin</h1>
         <p className="muted">Water Purifier Management Panel</p>
         <input
           type="email"
