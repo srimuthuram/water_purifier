@@ -168,7 +168,7 @@ export default function CheckoutScreen() {
       <TextInput
         style={[styles.input, { height: 90 }]}
         multiline
-        placeholder="House no, street, area, city, pincode"
+        placeholder="Tap location button below, then add door number, floor, etc."
         value={address}
         onChangeText={setAddress}
       />
