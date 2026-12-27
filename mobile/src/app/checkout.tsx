@@ -3,6 +3,7 @@ import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   ScrollView, Alert, ActivityIndicator,
 } from "react-native";
+import * as Location from "expo-location";
 import { router } from "expo-router";
 import { addDoc, collection, serverTimestamp, doc, updateDoc, db } from "../lib/firebase";
 import { useStore } from "../lib/store";
@@ -13,10 +14,45 @@ type PayMethod = "razorpay" | "cod";
 export default function CheckoutScreen() {
   const { user, profile, cart, cartTotal, clearCart, refreshProfile } = useStore();
   const [address, setAddress] = useState(profile?.address || "");
-  const [method, setMethod] = useState<PayMethod>("razorpay");
+  const [method, setMethod] = useState<PayMethod>("cod");
   const [busy, setBusy] = useState(false);
+  const [locationBusy, setLocationBusy] = useState(false);
 
   const isDealer = profile?.role === "Dealer";
+
+  async function getCurrentLocation() {
+    setLocationBusy(true);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      console.log("Location permission status:", status);
+      if (status !== "granted") {
+        Alert.alert("Permission denied", `Location permission status: ${status}. Please enable location in phone settings.`);
+        setLocationBusy(false);
+        return;
+      }
+      const loc = await Location.getCurrentPositionAsync({ accuracy: 5 });
+      const { latitude, longitude } = loc.coords;
+      console.log("Location:", latitude, longitude);
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+      );
+      const data = await response.json();
+      console.log("Address data:", data);
+      if (data.address) {
+        const addr = data.address.road
+          ? `${data.address.road}, ${data.address.city || data.address.town || data.address.village}`
+          : data.address.city || data.address.town || data.address.village || `${latitude}, ${longitude}`;
+        setAddress(addr);
+      } else {
+        Alert.alert("Location found", "Couldn't fetch address from coordinates.");
+      }
+    } catch (err: any) {
+      console.error("Location error:", err);
+      Alert.alert("Error", `Failed to get location: ${err.message}`);
+    } finally {
+      setLocationBusy(false);
+    }
+  }
 
   async function placeOrder(paymentStatus: "Paid" | "Pending") {
     const items: OrderItem[] = cart.map((i) => ({
@@ -109,6 +145,17 @@ export default function CheckoutScreen() {
         value={address}
         onChangeText={setAddress}
       />
+      <TouchableOpacity
+        style={styles.locBtn}
+        onPress={getCurrentLocation}
+        disabled={locationBusy}
+      >
+        {locationBusy ? (
+          <ActivityIndicator color="#0e7c66" />
+        ) : (
+          <Text style={styles.locBtnText}>📍 Use my current location</Text>
+        )}
+      </TouchableOpacity>
 
       <Text style={styles.h}>Payment Method</Text>
       {([
@@ -154,6 +201,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff", borderWidth: 1, borderColor: "#d7dce3",
     borderRadius: 10, padding: 13, fontSize: 15, textAlignVertical: "top",
   },
+  locBtn: {
+    backgroundColor: "#e8f5f0", borderRadius: 10, padding: 12,
+    alignItems: "center", marginTop: 8, borderWidth: 1, borderColor: "#0e7c66",
+  },
+  locBtnText: { color: "#0e7c66", fontWeight: "700", fontSize: 14 },
   payCard: {
     backgroundColor: "#fff", borderRadius: 12, padding: 14, marginBottom: 10,
     borderWidth: 2, borderColor: "transparent",
