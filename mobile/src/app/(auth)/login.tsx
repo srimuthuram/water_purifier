@@ -61,7 +61,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-        <Image source={require("../../assets/icon.png")} style={styles.logoImage} />
+        <Image source={require("../../assets/icon.png")} style={styles.logoImage} resizeMode="contain" />
         <Text style={styles.logo}>WaterPure</Text>
         <Text style={styles.tagline}>Pure Water, Pure Living</Text>
 
