@@ -97,7 +97,16 @@ export default function LoginScreen() {
         {(mode === "signup" || true) && (
           <TextInput style={styles.input} placeholder="Phone" placeholderTextColor="#9ca3af" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
         )}
-        <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#9ca3af" secureTextEntry value={password} onChangeText={setPassword} textContentType="password" />
+        <TextInput 
+          style={styles.input} 
+          placeholder="Password" 
+          placeholderTextColor="#9ca3af" 
+          secureTextEntry={true}
+          autoCorrect={false}
+          autoCapitalize="none"
+          value={password} 
+          onChangeText={setPassword} 
+        />
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {info ? <Text style={styles.info}>{info}</Text> : null}
