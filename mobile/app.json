@@ -30,8 +30,7 @@
       "package": "com.smr_v.waterpure",
       "experiments": {
         "typedRoutes": true
-      },
-      "newArchEnabled": false
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
