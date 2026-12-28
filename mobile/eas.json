@@ -14,7 +14,14 @@
         "buildType": "apk"
       },
       "env": {
-        "NODE_VERSION": "18"
+        "NODE_VERSION": "18",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyDh0LDe-l2qfOqxkAPAhceMFR_gm0Y-9I0",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "califnco-water-purifier-3798c.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "califnco-water-purifier-3798c",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "califnco-water-purifier-3798c.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "67909290543",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:67909290543:web:169c09072ceceada5194da",
+        "EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID": "G-EZ2H9X1QJ1"
       }
     },
     "production": {
