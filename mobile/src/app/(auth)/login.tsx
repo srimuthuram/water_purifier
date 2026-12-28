@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
+  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Image,
 } from "react-native";
 import { router } from "expo-router";
 import { signIn, signUp } from "../../lib/store";
@@ -61,6 +61,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
+        <Image source={require("../../assets/icon.png")} style={styles.logoImage} />
         <Text style={styles.logo}>WaterPure</Text>
         <Text style={styles.tagline}>Pure Water, Pure Living</Text>
 
@@ -88,16 +89,16 @@ export default function LoginScreen() {
         )}
 
         {mode === "signup" && (
-          <TextInput style={styles.input} placeholder="Full Name" value={name} onChangeText={setName} />
+          <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="#9ca3af" value={name} onChangeText={setName} />
         )}
         {mode === "signup" && role === "Dealer" && (
-          <TextInput style={styles.input} placeholder="Business Name" value={business} onChangeText={setBusiness} />
+          <TextInput style={styles.input} placeholder="Business Name" placeholderTextColor="#9ca3af" value={business} onChangeText={setBusiness} />
         )}
-        <TextInput style={styles.input} placeholder="Email" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
+        <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#9ca3af" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
         {(mode === "signup" || true) && (
-          <TextInput style={styles.input} placeholder="Phone" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
+          <TextInput style={styles.input} placeholder="Phone" placeholderTextColor="#9ca3af" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
         )}
-        <TextInput style={styles.input} placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} />
+        <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#9ca3af" secureTextEntry value={password} onChangeText={setPassword} />
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {info ? <Text style={styles.info}>{info}</Text> : null}
@@ -114,6 +115,7 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   wrap: { flexGrow: 1, padding: 28, justifyContent: "center", backgroundColor: "#f6faf8" },
+  logoImage: { width: 120, height: 120, alignSelf: "center", marginBottom: 10 },
   logo: { fontSize: 34, fontWeight: "800", color: "#0e7c66", textAlign: "center" },
   tagline: { textAlign: "center", color: "#6b7280", marginBottom: 30, marginTop: 4 },
   tabs: { flexDirection: "row", backgroundColor: "#e3efec", borderRadius: 12, padding: 4, marginBottom: 16 },
