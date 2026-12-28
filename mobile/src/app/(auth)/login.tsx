@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
+  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Image,
 } from "react-native";
 import { router } from "expo-router";
 import { signIn, signUp } from "../../lib/store";
@@ -61,6 +61,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
+        <Image source={require("../../assets/icon.png")} style={styles.logoImage} resizeMode="contain" />
         <Text style={styles.logo}>WaterPure</Text>
         <Text style={styles.tagline}>Pure Water, Pure Living</Text>
 
@@ -123,6 +124,7 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   wrap: { flexGrow: 1, padding: 28, justifyContent: "center", backgroundColor: "#f6faf8" },
+  logoImage: { width: 100, height: 100, alignSelf: "center", marginBottom: 10 },
   logo: { fontSize: 34, fontWeight: "800", color: "#0e7c66", textAlign: "center" },
   tagline: { textAlign: "center", color: "#6b7280", marginBottom: 30, marginTop: 4 },
   tabs: { flexDirection: "row", backgroundColor: "#e3efec", borderRadius: 12, padding: 4, marginBottom: 16 },
@@ -135,7 +137,7 @@ const styles = StyleSheet.create({
   roleBtnActive: { borderColor: "#0e7c66", backgroundColor: "#e6f4f0" },
   roleText: { color: "#374151", fontWeight: "600" },
   roleTextActive: { color: "#0e7c66" },
-  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#d7dce3", borderRadius: 10, padding: 13, marginBottom: 12, fontSize: 15 },
+  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#d7dce3", borderRadius: 10, padding: 13, marginBottom: 12, fontSize: 15, color: "#1a2233" },
   btn: { backgroundColor: "#0e7c66", borderRadius: 10, padding: 15, alignItems: "center", marginTop: 6 },
   btnText: { color: "#fff", fontWeight: "700", fontSize: 16 },
   error: { color: "#c0392b", marginBottom: 8, textAlign: "center" },
