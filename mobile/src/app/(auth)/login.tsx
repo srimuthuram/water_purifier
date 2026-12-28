@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Image,
+  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
 } from "react-native";
 import { router } from "expo-router";
 import { signIn, signUp } from "../../lib/store";
@@ -61,7 +61,6 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-        <Image source={require("../../assets/icon.png")} style={styles.logoImage} resizeMode="contain" />
         <Text style={styles.logo}>WaterPure</Text>
         <Text style={styles.tagline}>Pure Water, Pure Living</Text>
 
@@ -124,7 +123,6 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   wrap: { flexGrow: 1, padding: 28, justifyContent: "center", backgroundColor: "#f6faf8" },
-  logoImage: { width: 100, height: 100, alignSelf: "center", marginBottom: 10 },
   logo: { fontSize: 34, fontWeight: "800", color: "#0e7c66", textAlign: "center" },
   tagline: { textAlign: "center", color: "#6b7280", marginBottom: 30, marginTop: 4 },
   tabs: { flexDirection: "row", backgroundColor: "#e3efec", borderRadius: 12, padding: 4, marginBottom: 16 },
