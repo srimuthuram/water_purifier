@@ -169,6 +169,7 @@ export default function CheckoutScreen() {
         style={[styles.input, { height: 90 }]}
         multiline
         placeholder="Tap location button below, then add door number, floor, etc."
+        placeholderTextColor="#9ca3af"
         value={address}
         onChangeText={setAddress}
       />

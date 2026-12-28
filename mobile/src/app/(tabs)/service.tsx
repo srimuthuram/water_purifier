@@ -58,7 +58,7 @@ export default function ServiceScreen() {
       <Text style={styles.sub}>Our technician will contact you to confirm.</Text>
 
       <Text style={styles.label}>Product (e.g., AquaPure RO 8L)</Text>
-      <TextInput style={styles.input} placeholder="Product name / model" value={productName} onChangeText={setProductName} />
+      <TextInput style={styles.input} placeholder="Product name / model" placeholderTextColor="#9ca3af" value={productName} onChangeText={setProductName} />
 
       <Text style={styles.label}>Issue</Text>
       <View style={styles.issueWrap}>
@@ -73,14 +73,14 @@ export default function ServiceScreen() {
         ))}
       </View>
       {issue === "Other" && (
-        <TextInput style={styles.input} placeholder="Describe the issue" value={customIssue} onChangeText={setCustomIssue} />
+        <TextInput style={styles.input} placeholder="Describe the issue" placeholderTextColor="#9ca3af" value={customIssue} onChangeText={setCustomIssue} />
       )}
 
       <Text style={styles.label}>Service Address</Text>
-      <TextInput style={[styles.input, { height: 70 }]} multiline placeholder="Full address with area/pincode" value={address} onChangeText={setAddress} />
+      <TextInput style={[styles.input, { height: 70 }]} multiline placeholder="Full address with area/pincode" placeholderTextColor="#9ca3af" value={address} onChangeText={setAddress} />
 
       <Text style={styles.label}>Preferred Date</Text>
-      <TextInput style={styles.input} placeholder="e.g., 28 Dec 2026, morning" value={date} onChangeText={setDate} />
+      <TextInput style={styles.input} placeholder="e.g., 28 Dec 2026, morning" placeholderTextColor="#9ca3af" value={date} onChangeText={setDate} />
 
       <TouchableOpacity style={styles.btn} onPress={submit} disabled={busy}>
         {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Book Service</Text>}

@@ -45,6 +45,7 @@ export default function ShopScreen() {
       <TextInput
         style={styles.search}
         placeholder="Search purifiers, filters, spares..."
+        placeholderTextColor="#9ca3af"
         value={search}
         onChangeText={setSearch}
       />
